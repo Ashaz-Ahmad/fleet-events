@@ -1,5 +1,7 @@
 # fleet-events
 
+[![CI](https://github.com/Ashaz-Ahmad/fleet-events/actions/workflows/ci.yml/badge.svg)](https://github.com/Ashaz-Ahmad/fleet-events/actions/workflows/ci.yml)
+
 A small Go service that models how a robotaxi fleet could stream vehicle events through a message
 queue. An HTTP API accepts events, publishes them to Apache Kafka keyed by vehicle ID, and a consumer
 applies them to in-memory vehicle state. Failures are retried, then dead-lettered.
