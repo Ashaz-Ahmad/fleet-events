@@ -105,14 +105,20 @@ The in-memory broker passed every test, but the first run against a real broker 
   connections, and could take minutes if the network dropped packets. Fix: a 5s publish timeout, so
   clients get a 503 quickly.
 
-One thing to know about the 503: it means the outcome is unknown, not that nothing was written. A
-message that timed out can still be delivered once the broker comes back. Clients should retry with the
-same event `id`, which the consumer deduplicates.
-
 Partitions are chosen with murmur2 over the vehicle ID, the same hash Java clients and the Kafka CLI
 use, so per-vehicle ordering holds whichever client produced the event.
 
+## Known limitations
+
+- **A 503 means the outcome is unknown, not that nothing was written.** A message that timed out can
+  still be delivered once the broker comes back. Clients should retry with the same event `id`, which
+  the consumer deduplicates. If a client sends no `id`, the server generates one, so a retry is a new
+  event and can be applied twice.
+- **Vehicle state is held in memory.** A restart resumes from the committed offset with an empty
+  store, so vehicles seen before the restart are gone until they send new events.
+- **Deduplication only covers recent events.** The consumer remembers a bounded set of event IDs, so a
+  duplicate that arrives much later than the original isn't caught.
+
 ## Possible next steps
 
-Persist state (Postgres) and rebuild it from the topic on startup (state is in memory today, so a
-restart resumes from the committed offset with an empty store), and add a lag/metrics endpoint.
+Persist state (Postgres) and rebuild it from the topic on startup, and add a lag/metrics endpoint.
